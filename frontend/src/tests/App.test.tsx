@@ -2,8 +2,9 @@ import { render, screen } from '@testing-library/react';
 import App from '../App';
 
 describe('App', () => {
-  it('renders the Eventora brand heading', () => {
+  it('shows the login page to a visitor', async () => {
     render(<App />);
-    expect(screen.getByRole('heading', { name: /eventora/i })).toBeInTheDocument();
+
+    expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument();
   });
 });

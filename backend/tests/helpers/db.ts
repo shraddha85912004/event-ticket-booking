@@ -14,9 +14,11 @@ export async function ensureTestDb(): Promise<void> {
   }
 }
 
-/** Clears all records from test tables in dependency-safe order. */
+/** Clears all records from test tables in foreign-key safe order. */
 export async function resetDatabase(): Promise<void> {
   await ensureTestDb();
+  await prisma.booking.deleteMany();
+  await prisma.event.deleteMany();
   await prisma.user.deleteMany();
 }
 

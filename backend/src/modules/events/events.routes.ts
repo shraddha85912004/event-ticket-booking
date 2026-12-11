@@ -1,0 +1,15 @@
+import { Router } from 'express';
+import { authenticate } from '../../middleware/authenticate';
+import { requireAdmin } from '../../middleware/requireAdmin';
+import { createEventsController } from './events.controller';
+import { createEventService, EventServiceDeps } from './events.service';
+
+export function createEventsRouter(deps: EventServiceDeps): Router {
+  const controller = createEventsController(createEventService(deps));
+  const router = Router();
+
+  // Order matters: authenticate (401) -> requireAdmin (403) -> validation (400).
+  router.post('/', authenticate, requireAdmin, controller.create);
+
+  return router;
+}

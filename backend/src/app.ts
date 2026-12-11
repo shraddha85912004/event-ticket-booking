@@ -3,9 +3,15 @@ import express, { Express } from 'express';
 import { env } from './config/env';
 import { errorHandler } from './middleware/errorHandler';
 import { authRouter } from './modules/auth/auth.routes';
+import { createEventsRouter } from './modules/events/events.routes';
+import { Clock, systemClock } from './utils/clock';
+
+export interface AppDependencies {
+  clock: Clock;
+}
 
 /** Builds the Express application instance without binding a network port. */
-export function createApp(): Express {
+export function createApp({ clock = systemClock }: Partial<AppDependencies> = {}): Express {
   const app = express();
 
   app.use(
@@ -21,6 +27,7 @@ export function createApp(): Express {
   });
 
   app.use('/api/auth', authRouter);
+  app.use('/api/events', createEventsRouter({ clock }));
 
   app.use(errorHandler);
 

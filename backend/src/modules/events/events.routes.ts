@@ -14,6 +14,7 @@ export function createEventsRouter(deps: EventServiceDeps): Router {
   router.post('/', authenticate, requireAdmin, controller.create);
   router.put('/:id', authenticate, requireAdmin, controller.update);
   router.delete('/:id', authenticate, requireAdmin, controller.remove);
+  router.post('/:id/add-seats', authenticate, requireAdmin, controller.addSeats);
 
   return router;
 }

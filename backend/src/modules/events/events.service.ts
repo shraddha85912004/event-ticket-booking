@@ -1,8 +1,9 @@
 import { Prisma } from '@prisma/client';
+import { runInTransaction } from '../../db/transaction';
 import { ConflictError, NotFoundError } from '../../errors/AppError';
 import type { Clock } from '../../utils/clock';
 import { EventFilters, eventRepository } from './events.repository';
-import { CreateEventInput, UpdateEventInput } from './events.schema';
+import { CreateEventInput, MAX_SEATS, UpdateEventInput } from './events.schema';
 
 export interface EventServiceDeps {
   clock: Clock;
@@ -59,6 +60,17 @@ export function createEventService(deps: EventServiceDeps) {
         }
         throw error;
       }
+    },
+
+    async addSeats(id: string, seats: number) {
+      return runInTransaction(async (tx) => {
+        const added = await eventRepository.addSeatsWithinCapacity(id, seats, MAX_SEATS, tx);
+        const event = await eventRepository.findById(id, tx);
+
+        if (!event) throw new NotFoundError('Event not found');
+        if (!added) throw new ConflictError(`An event cannot have more than ${MAX_SEATS} seats`);
+        return event;
+      });
     },
   };
 }

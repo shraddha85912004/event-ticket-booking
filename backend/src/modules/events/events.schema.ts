@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
-const MAX_PRICE_PAISE = 10_000_000; // ₹1,00,000
-const MAX_SEATS = 1_000_000;
+export const MAX_PRICE_PAISE = 10_000_000; // ₹1,00,000
+export const MAX_SEATS = 1_000_000;
 
 const requiredText = z.string().trim().min(1);
 
@@ -26,6 +26,10 @@ export type CreateEventInput = z.infer<typeof createEventSchema>;
 export const updateEventSchema = createEventSchema.omit({ seatsAvailable: true });
 
 export type UpdateEventInput = z.infer<typeof updateEventSchema>;
+
+export const addSeatsSchema = z.object({
+  seats: z.number().int().min(1).max(MAX_SEATS),
+});
 
 const blankToUndefined = (value: unknown) =>
   typeof value === 'string' && value.trim() === '' ? undefined : value;

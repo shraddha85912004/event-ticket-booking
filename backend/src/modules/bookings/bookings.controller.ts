@@ -17,5 +17,13 @@ export function createBookingsController(service: BookingService) {
         next(error);
       }
     },
+
+    async listMine(req: Request, res: Response, next: NextFunction): Promise<void> {
+      try {
+        res.json(await service.listMyBookings(req.user!.userId));
+      } catch (error) {
+        next(error);
+      }
+    },
   };
 }

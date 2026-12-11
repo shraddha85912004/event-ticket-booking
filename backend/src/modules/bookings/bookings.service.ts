@@ -54,6 +54,19 @@ export function createBookingService({ clock }: BookingServiceDeps) {
         );
       });
     },
+
+    async listMyBookings(userId: string) {
+      const now = clock.now();
+      const bookings = await bookingRepository.findByUser(userId);
+
+      // Server computes cancellable so the UI does not depend on client clock or duplicate rules.
+      return bookings.map((booking) => ({
+        ...booking,
+        cancellable:
+          booking.status === BookingStatus.CONFIRMED &&
+          booking.event.startsAt.getTime() > now.getTime(),
+      }));
+    },
   };
 }
 

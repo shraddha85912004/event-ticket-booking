@@ -1,8 +1,15 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { listUpcoming } from '../../api/events';
 import { AppRoutes } from '../../routes/AppRoutes';
 import { adminSession, userSession } from '../helpers/fixtures';
 import { renderWithProviders } from '../helpers/render';
+
+vi.mock('../../api/events');
+
+beforeEach(() => {
+  vi.mocked(listUpcoming).mockResolvedValue([]);
+});
 
 const renderApp = (route: string, session?: typeof userSession) =>
   renderWithProviders(<AppRoutes />, { route, session });

@@ -1,19 +1,16 @@
-import jwt, { SignOptions } from 'jsonwebtoken';
+import type { User } from '@prisma/client';
+import jwt from 'jsonwebtoken';
 import { env } from '../config/env';
 
-export interface AuthTokenPayload {
-  sub: string;
-  email: string;
-  role: 'USER' | 'ADMIN';
+export interface TokenPayload {
+  userId: User['id'];
+  role: User['role'];
 }
 
-export function signToken(payload: AuthTokenPayload): string {
-  const options: SignOptions = {
-    expiresIn: env.jwtExpiresIn as SignOptions['expiresIn'],
-  };
-  return jwt.sign(payload, env.jwtSecret, options);
+export function signToken(payload: TokenPayload): string {
+  return jwt.sign(payload, env.jwtSecret, { expiresIn: env.jwtExpiresInSeconds });
 }
 
-export function verifyToken(token: string): AuthTokenPayload {
-  return jwt.verify(token, env.jwtSecret) as AuthTokenPayload;
+export function verifyToken(token: string): TokenPayload {
+  return jwt.verify(token, env.jwtSecret) as TokenPayload;
 }

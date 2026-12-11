@@ -11,5 +11,5 @@ module.exports = {
     '!src/types/**/*.ts'
   ],
   coverageDirectory: 'coverage',
-  setupFilesAfterEnv: ['<rootDir>/tests/helpers/setup.ts']
+  setupFiles: ['<rootDir>/tests/helpers/setup.ts']
 };

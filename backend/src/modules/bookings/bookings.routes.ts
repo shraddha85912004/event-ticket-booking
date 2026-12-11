@@ -10,6 +10,7 @@ export function createBookingsRouter(deps: BookingServiceDeps): Router {
 
   router.post('/events/:id/book', authenticate, controller.book);
   router.get('/bookings/me', authenticate, controller.listMine);
+  router.post('/bookings/:id/cancel', authenticate, controller.cancel);
 
   return router;
 }

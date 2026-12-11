@@ -1,6 +1,12 @@
 import { BookingStatus, Prisma } from '@prisma/client';
 import { runInTransaction } from '../../db/transaction';
-import { AppError, BadRequestError, ConflictError, NotFoundError } from '../../errors/AppError';
+import {
+  AppError,
+  BadRequestError,
+  ConflictError,
+  ForbiddenError,
+  NotFoundError,
+} from '../../errors/AppError';
 import type { Clock } from '../../utils/clock';
 import { eventRepository } from '../events/events.repository';
 import { bookingRepository } from './bookings.repository';
@@ -27,6 +33,20 @@ async function explainFailedReservation(
   if (event.startsAt.getTime() <= now.getTime()) return new ConflictError('This event has already started');
   if (event.seatsAvailable === 0) return new ConflictError('This event is sold out');
   return new ConflictError(`Only ${event.seatsAvailable} ticket(s) left for this event`);
+}
+
+/** Diagnoses why a cancellation failed in order: not found -> not owner -> already cancelled -> started. */
+async function explainFailedCancellation(
+  bookingId: string,
+  userId: string,
+  tx: Prisma.TransactionClient,
+): Promise<AppError> {
+  const booking = await bookingRepository.findById(bookingId, tx);
+  if (!booking) return new NotFoundError('Booking not found');
+  // Ownership precedes state so non-owners cannot infer cancellation or timing state.
+  if (booking.userId !== userId) return new ForbiddenError('You can only cancel your own bookings');
+  if (booking.status === BookingStatus.CANCELLED) return new ConflictError('This booking is already cancelled');
+  return new ConflictError('This event has already started, so the booking can no longer be cancelled');
 }
 
 export function createBookingService({ clock }: BookingServiceDeps) {
@@ -66,6 +86,22 @@ export function createBookingService({ clock }: BookingServiceDeps) {
           booking.status === BookingStatus.CONFIRMED &&
           booking.event.startsAt.getTime() > now.getTime(),
       }));
+    },
+
+    async cancelBooking({ userId, bookingId }: { userId: string; bookingId: string }) {
+      const now = clock.now();
+
+      return runInTransaction(async (tx) => {
+        // 1. Write-first conditional update ensures only one request flips CONFIRMED -> CANCELLED.
+        const cancelled = await bookingRepository.cancelConfirmed(bookingId, userId, now, tx);
+        if (!cancelled) throw await explainFailedCancellation(bookingId, userId, tx);
+
+        // 2. Only the winning request restores seats, preventing duplicate refunds.
+        const booking = await bookingRepository.findById(bookingId, tx);
+        await eventRepository.releaseSeats(booking!.eventId, booking!.tickets, tx);
+
+        return booking!;
+      });
     },
   };
 }

@@ -56,4 +56,11 @@ export const eventRepository = {
     });
     return count === 1;
   },
+
+  /** Returns cancelled tickets back to the event's available seats. */
+  releaseSeats: (id: string, tickets: number, db: Db = prisma) =>
+    db.event.update({
+      where: { id },
+      data: { seatsAvailable: { increment: tickets } },
+    }),
 };

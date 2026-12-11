@@ -28,4 +28,18 @@ export const bookingRepository = {
         },
       },
     }),
+
+  /** Atomically flips CONFIRMED -> CANCELLED only for the owner while the event has not started. */
+  cancelConfirmed: async (id: string, userId: string, now: Date, db: Db = prisma) => {
+    const { count } = await db.booking.updateMany({
+      where: {
+        id,
+        userId,
+        status: BookingStatus.CONFIRMED,
+        event: { startsAt: { gt: now } },
+      },
+      data: { status: BookingStatus.CANCELLED },
+    });
+    return count === 1;
+  },
 };

@@ -8,7 +8,7 @@ const app = createApp({ clock: fixedClock });
 
 let userToken: string;
 
-const search = (query: Record<string, string> = {}, token: string | undefined = userToken) => {
+const search = (query: Record<string, string> = {}, token: string | null = userToken) => {
   const req = request(app).get('/api/events/search').query(query);
   if (token) req.set('Authorization', bearer(token));
   return req;
@@ -34,7 +34,7 @@ afterAll(disconnectDb);
 
 describe('GET /api/events/search - access', () => {
   it('rejects a request without a token with 401', async () => {
-    const res = await search({}, undefined);
+    const res = await search({}, null);
 
     expect(res.status).toBe(401);
   });

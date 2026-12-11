@@ -1,14 +1,14 @@
 import { Prisma } from '@prisma/client';
 import { ConflictError } from '../../errors/AppError';
 import type { Clock } from '../../utils/clock';
-import { eventRepository } from './events.repository';
+import { EventFilters, eventRepository } from './events.repository';
 import { CreateEventInput } from './events.schema';
 
 export interface EventServiceDeps {
   clock: Clock;
 }
 
-export function createEventService(_deps: EventServiceDeps) {
+export function createEventService(deps: EventServiceDeps) {
   return {
     async createEvent(input: CreateEventInput) {
       try {
@@ -20,6 +20,16 @@ export function createEventService(_deps: EventServiceDeps) {
         }
         throw error;
       }
+    },
+
+    /** All events that haven't started yet, soonest first. */
+    listUpcomingEvents() {
+      return eventRepository.findUpcoming(deps.clock.now());
+    },
+
+    /** Upcoming events matching every provided filter. */
+    searchUpcomingEvents(filters: EventFilters) {
+      return eventRepository.findUpcoming(deps.clock.now(), filters);
     },
   };
 }

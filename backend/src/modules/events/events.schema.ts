@@ -21,3 +21,43 @@ export const createEventSchema = z.object({
 });
 
 export type CreateEventInput = z.infer<typeof createEventSchema>;
+
+const blankToUndefined = (value: unknown) =>
+  typeof value === 'string' && value.trim() === '' ? undefined : value;
+
+const optionalText = z.preprocess(blankToUndefined, z.string().trim().optional());
+
+const optionalCategory = z.preprocess(blankToUndefined, z.string().trim().toLowerCase().optional());
+
+const optionalDate = z.preprocess(
+  blankToUndefined,
+  z
+    .string()
+    .datetime({ offset: true })
+    .transform((value) => new Date(value))
+    .optional(),
+);
+
+const optionalPaise = z.preprocess(
+  blankToUndefined,
+  z.string().regex(/^\d{1,9}$/).transform(Number).optional(),
+);
+
+export const searchEventsSchema = z
+  .object({
+    name: optionalText,
+    venue: optionalText,
+    category: optionalCategory,
+    from: optionalDate,
+    to: optionalDate,
+    minPrice: optionalPaise,
+    maxPrice: optionalPaise,
+  })
+  .refine((q) => !q.from || !q.to || q.from.getTime() <= q.to.getTime(), {
+    message: '"from" must not be after "to"',
+    path: ['from'],
+  })
+  .refine((q) => q.minPrice === undefined || q.maxPrice === undefined || q.minPrice <= q.maxPrice, {
+    message: '"minPrice" must not exceed "maxPrice"',
+    path: ['minPrice'],
+  });

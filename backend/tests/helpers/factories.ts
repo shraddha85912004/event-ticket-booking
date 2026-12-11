@@ -17,3 +17,9 @@ export const validEventInput = (overrides: Record<string, unknown> = {}) => ({
   seatsAvailable: 100,
   ...overrides,
 });
+
+/** Body for PUT /api/events/:id: editable fields without seatsAvailable. */
+export const validEventUpdateInput = (overrides: Record<string, unknown> = {}) => {
+  const { seatsAvailable: _seatsAvailable, ...editableFields } = validEventInput();
+  return { ...editableFields, ...overrides };
+};

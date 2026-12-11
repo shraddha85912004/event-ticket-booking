@@ -22,6 +22,11 @@ export const createEventSchema = z.object({
 
 export type CreateEventInput = z.infer<typeof createEventSchema>;
 
+// Same rules as creation minus seatsAvailable (seats change only via booking/cancel/add-seats).
+export const updateEventSchema = createEventSchema.omit({ seatsAvailable: true });
+
+export type UpdateEventInput = z.infer<typeof updateEventSchema>;
+
 const blankToUndefined = (value: unknown) =>
   typeof value === 'string' && value.trim() === '' ? undefined : value;
 

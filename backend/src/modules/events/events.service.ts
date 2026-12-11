@@ -1,12 +1,15 @@
 import { Prisma } from '@prisma/client';
-import { ConflictError } from '../../errors/AppError';
+import { ConflictError, NotFoundError } from '../../errors/AppError';
 import type { Clock } from '../../utils/clock';
 import { EventFilters, eventRepository } from './events.repository';
-import { CreateEventInput } from './events.schema';
+import { CreateEventInput, UpdateEventInput } from './events.schema';
 
 export interface EventServiceDeps {
   clock: Clock;
 }
+
+const isPrismaError = (error: unknown, code: string): boolean =>
+  error instanceof Prisma.PrismaClientKnownRequestError && error.code === code;
 
 export function createEventService(deps: EventServiceDeps) {
   return {
@@ -15,7 +18,7 @@ export function createEventService(deps: EventServiceDeps) {
         // Rely on the DB unique constraint instead of check-then-insert to avoid race conditions.
         return await eventRepository.create(input);
       } catch (error) {
-        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        if (isPrismaError(error, 'P2002')) {
           throw new ConflictError(`An event with code "${input.code}" already exists`);
         }
         throw error;
@@ -30,6 +33,32 @@ export function createEventService(deps: EventServiceDeps) {
     /** Upcoming events matching every provided filter. */
     searchUpcomingEvents(filters: EventFilters) {
       return eventRepository.findUpcoming(deps.clock.now(), filters);
+    },
+
+    async updateEvent(id: string, input: UpdateEventInput) {
+      try {
+        // Atomic update: DB unique index prevents duplicate codes across other rows while keeping own code.
+        return await eventRepository.update(id, input);
+      } catch (error) {
+        if (isPrismaError(error, 'P2025')) throw new NotFoundError('Event not found');
+        if (isPrismaError(error, 'P2002')) {
+          throw new ConflictError(`An event with code "${input.code}" already exists`);
+        }
+        throw error;
+      }
+    },
+
+    async deleteEvent(id: string) {
+      try {
+        await eventRepository.delete(id);
+      } catch (error) {
+        if (isPrismaError(error, 'P2025')) throw new NotFoundError('Event not found');
+        // Restrict foreign key blocks deleting events that have any booking history.
+        if (isPrismaError(error, 'P2003')) {
+          throw new ConflictError('Cannot delete an event that has bookings');
+        }
+        throw error;
+      }
     },
   };
 }

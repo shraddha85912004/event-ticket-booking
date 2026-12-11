@@ -12,6 +12,8 @@ export function createEventsRouter(deps: EventServiceDeps): Router {
   router.get('/search', authenticate, controller.search); // Must stay before /:id routes.
   // Order matters: authenticate (401) -> requireAdmin (403) -> validation (400).
   router.post('/', authenticate, requireAdmin, controller.create);
+  router.put('/:id', authenticate, requireAdmin, controller.update);
+  router.delete('/:id', authenticate, requireAdmin, controller.remove);
 
   return router;
 }

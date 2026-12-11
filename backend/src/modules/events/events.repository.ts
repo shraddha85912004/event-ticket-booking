@@ -27,4 +27,9 @@ export const eventRepository = {
       },
       orderBy: { startsAt: 'asc' },
     }),
+
+  update: (id: string, data: Prisma.EventUpdateInput) =>
+    prisma.event.update({ where: { id }, data }),
+
+  delete: (id: string) => prisma.event.delete({ where: { id } }),
 };

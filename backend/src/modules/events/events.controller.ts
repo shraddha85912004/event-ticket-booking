@@ -1,5 +1,5 @@
 import { NextFunction, Request, Response } from 'express';
-import { createEventSchema, searchEventsSchema } from './events.schema';
+import { createEventSchema, searchEventsSchema, updateEventSchema } from './events.schema';
 import type { EventService } from './events.service';
 
 export function createEventsController(service: EventService) {
@@ -26,6 +26,24 @@ export function createEventsController(service: EventService) {
       try {
         const filters = searchEventsSchema.parse(req.query);
         res.json(await service.searchUpcomingEvents(filters));
+      } catch (error) {
+        next(error);
+      }
+    },
+
+    async update(req: Request, res: Response, next: NextFunction): Promise<void> {
+      try {
+        const input = updateEventSchema.parse(req.body);
+        res.json(await service.updateEvent(String(req.params.id), input));
+      } catch (error) {
+        next(error);
+      }
+    },
+
+    async remove(req: Request, res: Response, next: NextFunction): Promise<void> {
+      try {
+        await service.deleteEvent(String(req.params.id));
+        res.status(204).send();
       } catch (error) {
         next(error);
       }

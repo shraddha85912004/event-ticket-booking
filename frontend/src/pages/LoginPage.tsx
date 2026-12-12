@@ -61,7 +61,7 @@ export function LoginPage() {
         </>
       }
     >
-      <form noValidate onSubmit={handleSubmit} className="space-y-5">
+      <form noValidate onSubmit={handleSubmit} className="space-y-4">
         <FormField
           id="email"
           label="Email"
@@ -94,21 +94,21 @@ export function LoginPage() {
           </p>
         )}
 
-        <div className="pt-2">
+        <div className="pt-1">
           <button
             type="submit"
             disabled={submitting}
-            className="flex h-[54px] w-full items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-5 text-[15px] font-semibold text-white shadow-[0_5px_14px_rgba(124,58,237,0.18)] transition-all duration-200 hover:from-violet-700 hover:to-indigo-700 hover:shadow-lg active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+            className="flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-violet-600 to-indigo-600 px-4 text-xs font-semibold text-white shadow-[0_4px_12px_rgba(124,58,237,0.18)] transition-all duration-200 hover:from-violet-700 hover:to-indigo-700 hover:shadow-md active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting ? (
               <>
-                <Loader2 size={18} className="animate-spin" aria-hidden="true" />
+                <Loader2 size={15} className="animate-spin" aria-hidden="true" />
                 Logging in…
               </>
             ) : (
               <>
                 Log in
-                <ArrowRight size={19} aria-hidden="true" />
+                <ArrowRight size={15} aria-hidden="true" />
               </>
             )}
           </button>

@@ -20,13 +20,25 @@ function Layout() {
   );
 }
 
+function AuthLayout() {
+  return (
+    <div className="min-h-screen text-slate-900">
+      <main>
+        <Outlet />
+      </main>
+    </div>
+  );
+}
+
 export function AppRoutes() {
   return (
     <Routes>
-      <Route element={<Layout />}>
+      <Route element={<AuthLayout />}>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+      </Route>
 
+      <Route element={<Layout />}>
         <Route element={<ProtectedRoute />}>
           <Route path="/" element={<EventsPage />} />
           <Route path="/bookings" element={<MyBookingsPage />} />

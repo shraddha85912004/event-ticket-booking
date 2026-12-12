@@ -76,10 +76,16 @@ describe('AppRoutes - admins', () => {
 });
 
 describe('AppRoutes - layout and unknown pages', () => {
-  it('shows the navbar on every page', () => {
+  it('shows the navbar on protected pages', () => {
+    renderApp('/', userSession);
+
+    expect(screen.getByRole('navigation', { name: 'Main' })).toBeInTheDocument();
+  });
+
+  it('omits the navbar on authentication pages', () => {
     renderApp('/register');
 
-    expect(screen.getByRole('link', { name: 'Eventora' })).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Main' })).not.toBeInTheDocument();
   });
 
   it('shows a not-found page with a way back', () => {

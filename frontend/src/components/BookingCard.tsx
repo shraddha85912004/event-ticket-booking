@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import type { BookingStatus, BookingWithEvent } from '../types/api';
 import { formatDateTime, formatPrice } from '../utils/format';
+import { EventImage } from './EventImage';
 
 interface BookingCardProps {
   booking: BookingWithEvent;
@@ -41,16 +42,12 @@ export function BookingCard({ booking, onCancel }: BookingCardProps) {
       <div className="flex flex-1 flex-col p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex min-w-0 flex-1 items-start gap-3">
-            <div
-              aria-hidden="true"
-              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
-                isCancelled
-                  ? 'bg-slate-100 text-slate-400'
-                  : 'bg-gradient-to-br from-violet-100 to-indigo-50 text-violet-600'
-              }`}
-            >
-              <Ticket size={23} strokeWidth={1.8} />
-            </div>
+            <EventImage
+              name={event.name}
+              category={event.category}
+              imageUrl={event.imageUrl}
+              className="h-14 w-14 shrink-0 rounded-xl"
+            />
 
             <h2 className="min-w-0 break-words pt-1 text-lg font-bold leading-snug tracking-tight text-slate-900 transition-colors group-hover:text-violet-700">
               {event.name}

@@ -11,9 +11,11 @@ import {
   validateEventForm,
 } from '../events/eventForm';
 import { EVENT_CATEGORIES } from '../events/filters';
+import { imageUrlPayload, validateImageUrl } from '../events/imageUrl';
 import type { EventItem } from '../types/api';
 import { formatCount } from '../utils/format';
 import { FormField } from './FormField';
+import { ImageUpload } from './ImageUpload';
 import { Modal } from './Modal';
 import { SelectField } from './SelectField';
 
@@ -33,6 +35,9 @@ export function EventForm({ event, onClose, onSaved }: EventFormProps) {
     event ? toFormValues(event) : emptyEventForm,
   );
   const [errors, setErrors] = useState<EventFormErrors>({});
+  const [imageUrl, setImageUrl] = useState(event?.imageUrl ?? '');
+  const [imageError, setImageError] = useState<string | undefined>();
+  const [uploading, setUploading] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -47,21 +52,23 @@ export function EventForm({ event, onClose, onSaved }: EventFormProps) {
 
   async function handleSubmit(formEvent: FormEvent<HTMLFormElement>) {
     formEvent.preventDefault();
-    if (submitting) return;
+    if (submitting || uploading) return;
 
     const nextErrors = validateEventForm(values, mode);
-    if (Object.keys(nextErrors).length > 0) {
-      setErrors(nextErrors);
-      return;
-    }
-
-    setErrors({});
+    const imageProblem = validateImageUrl(imageUrl);
+    setErrors(nextErrors);
+    setImageError(imageProblem ?? undefined);
     setSubmitError(null);
+    if (Object.keys(nextErrors).length > 0 || imageProblem) return;
+
+    const image = imageUrlPayload(imageUrl, event?.imageUrl);
+    const imageFields = image === undefined ? {} : { imageUrl: image };
+
     setSubmitting(true);
     try {
       const saved = event
-        ? await updateEvent(event.id, toEventUpdateInput(values))
-        : await createEvent(toEventInput(values));
+        ? await updateEvent(event.id, { ...toEventUpdateInput(values), ...imageFields })
+        : await createEvent({ ...toEventInput(values), ...imageFields });
       onSaved(saved);
     } catch (error) {
       setSubmitError(getErrorMessage(error, 'Could not save the event. Please try again.'));
@@ -172,6 +179,16 @@ export function EventForm({ event, onClose, onSaved }: EventFormProps) {
           />
         )}
 
+        <ImageUpload
+          value={imageUrl}
+          onChange={(next) => {
+            setImageUrl(next);
+            setImageError(undefined);
+          }}
+          onUploadingChange={setUploading}
+          error={imageError}
+        />
+
         {submitError && (
           <p
             role="alert"
@@ -192,7 +209,7 @@ export function EventForm({ event, onClose, onSaved }: EventFormProps) {
           </button>
           <button
             type="submit"
-            disabled={submitting}
+            disabled={submitting || uploading}
             className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitLabel}

@@ -24,6 +24,7 @@ export const bookingRepository = {
             category: true,
             startsAt: true,
             price: true,
+            imageUrl: true,
           },
         },
       },

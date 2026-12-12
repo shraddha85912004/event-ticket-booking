@@ -36,6 +36,7 @@ model Event {
   startsAt       DateTime
   price          Int // paise (1 INR = 100 paise)
   seatsAvailable Int
+  imageUrl       String? // "/uploads/<file>" for an uploaded image, or an absolute http(s) URL; null when none
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
   bookings       Booking[]

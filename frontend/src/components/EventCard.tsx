@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import type { EventItem } from '../types/api';
 import { formatDateTime, formatPrice } from '../utils/format';
+import { EventImage } from './EventImage';
 
 interface EventCardProps {
   event: EventItem;
@@ -32,20 +33,6 @@ const CATEGORY_ICONS = {
   theatre: Drama,
 };
 
-const CATEGORY_IMAGES: Record<string, string> = {
-  concert:
-    'https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=900&q=80',
-  conference:
-    'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=900&q=80',
-  sports:
-    'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?auto=format&fit=crop&w=900&q=80',
-  theatre:
-    'https://images.unsplash.com/photo-1503095396549-807759245b35?auto=format&fit=crop&w=900&q=80',
-};
-
-const DEFAULT_IMAGE =
-  'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=900&q=80';
-
 export function EventCard({ event, onBook, now = new Date() }: EventCardProps) {
   const hasStarted = new Date(event.startsAt).getTime() <= now.getTime();
   const soldOut = event.seatsAvailable === 0;
@@ -56,22 +43,18 @@ export function EventCard({ event, onBook, now = new Date() }: EventCardProps) {
 
   const CategoryIcon =
     CATEGORY_ICONS[event.category as keyof typeof CATEGORY_ICONS] ?? Ticket;
-  const coverImage = CATEGORY_IMAGES[event.category] ?? DEFAULT_IMAGE;
 
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-[24px] border border-white/80 bg-white/90 shadow-[0_4px_24px_rgba(79,46,160,0.08)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_12px_35px_rgba(79,46,160,0.16)]">
       {/* Event Cover Image */}
       <div className="relative h-44 overflow-hidden bg-violet-100">
-        <img
-          src={coverImage}
-          alt=""
-          loading="lazy"
-          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-          onError={(e) => {
-            e.currentTarget.style.display = 'none';
-          }}
+        <EventImage
+          name={event.name}
+          category={event.category}
+          imageUrl={event.imageUrl}
+          className="h-full w-full transition-transform duration-700 group-hover:scale-105"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/40 via-transparent to-slate-950/20" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/25 via-transparent to-slate-950/10" />
 
         {/* Category Badge */}
         <div className="absolute left-4 top-4">

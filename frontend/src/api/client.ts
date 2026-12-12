@@ -1,8 +1,10 @@
 import axios, { isAxiosError } from 'axios';
 import { getToken } from '../auth/authStorage';
 
+export const API_URL: string = import.meta.env.VITE_API_URL ?? 'http://localhost:4000/api';
+
 export const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_URL ?? 'http://localhost:4000/api',
+  baseURL: API_URL,
   timeout: 10_000,
 });
 

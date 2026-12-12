@@ -34,6 +34,8 @@ export interface EventItem {
   startsAt: string;
   price: number; // paise
   seatsAvailable: number;
+  /** Poster: an uploaded file path ("/uploads/<file>") or an absolute http(s) URL. Absent or null when none. */
+  imageUrl?: string | null;
 }
 
 export type EventInput = Omit<EventItem, 'id'>;

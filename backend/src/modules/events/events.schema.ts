@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { imageUrlSchema } from './imageUrl';
 
 export const MAX_PRICE_PAISE = 10_000_000; // ₹1,00,000
 export const MAX_SEATS = 1_000_000;
@@ -18,6 +19,7 @@ export const createEventSchema = z.object({
   // Prices are integer paise; reject string coercion.
   price: z.number().int().min(0).max(MAX_PRICE_PAISE),
   seatsAvailable: z.number().int().min(1).max(MAX_SEATS),
+  imageUrl: imageUrlSchema,
 });
 
 export type CreateEventInput = z.infer<typeof createEventSchema>;

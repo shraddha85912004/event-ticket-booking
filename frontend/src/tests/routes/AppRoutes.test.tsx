@@ -1,14 +1,17 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { getMyBookings } from '../../api/bookings';
 import { listUpcoming } from '../../api/events';
 import { AppRoutes } from '../../routes/AppRoutes';
 import { adminSession, userSession } from '../helpers/fixtures';
 import { renderWithProviders } from '../helpers/render';
 
 vi.mock('../../api/events');
+vi.mock('../../api/bookings');
 
 beforeEach(() => {
   vi.mocked(listUpcoming).mockResolvedValue([]);
+  vi.mocked(getMyBookings).mockResolvedValue([]);
 });
 
 const renderApp = (route: string, session?: typeof userSession) =>

@@ -39,3 +39,15 @@ export class ConflictError extends AppError {
     super(message, 409);
   }
 }
+
+export class PayloadTooLargeError extends AppError {
+  constructor(message = 'The file is too large') {
+    super(message, 413);
+  }
+}
+
+export class UnsupportedMediaTypeError extends AppError {
+  constructor(message = 'Unsupported file type') {
+    super(message, 415);
+  }
+}

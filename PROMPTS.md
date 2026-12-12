@@ -17,4 +17,4 @@ Used for project architecture, backend and frontend TDD suites, atomic booking t
 
 Used for the Eventora visual redesign and UI polish:
 
-- https://chatgpt.com/share/6b1ce6e5-ed30-83ee-b255-c7bd598b79b4
+- https://chatgpt.com/share/6b1d948b-1e8c-83e8-aab1-0df5657163e5

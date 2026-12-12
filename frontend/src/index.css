@@ -68,3 +68,26 @@ a:focus-visible {
 .animate-drawer-in {
   animation: slideInRight 0.25s ease-out;
 }
+
+.overflow-x-auto {
+  scrollbar-width: thin;
+  scrollbar-color: #c4b5fd #f5f3ff;
+}
+
+.overflow-x-auto::-webkit-scrollbar {
+  height: 8px;
+}
+
+.overflow-x-auto::-webkit-scrollbar-track {
+  background: #f5f3ff;
+  border-radius: 20px;
+}
+
+.overflow-x-auto::-webkit-scrollbar-thumb {
+  background: #c4b5fd;
+  border-radius: 20px;
+}
+
+.overflow-x-auto::-webkit-scrollbar-thumb:hover {
+  background: #a78bfa;
+}

@@ -1,8 +1,11 @@
 import 'dotenv/config';
 import { Prisma, PrismaClient, Role } from '@prisma/client';
+import { imageUrlSchema } from '../src/modules/events/imageUrl';
 import { hashPassword } from '../src/utils/password';
 
 const prisma = new PrismaClient();
+const WITH_IMAGES = process.env.SEED_DEMO_IMAGES !== 'false';
+const posterImage = (file: string) => (WITH_IMAGES ? imageUrlSchema.parse(`/events/${file}`) : null);
 
 // Demo credentials for local development only.
 const DEMO_USERS = [
@@ -26,6 +29,7 @@ const DEMO_EVENTS: Prisma.EventCreateInput[] = [
     startsAt: at(12, 13, 30),
     price: 149_900,
     seatsAvailable: 500,
+    imageUrl: posterImage('indie-concert.jpg'),
   },
   {
     code: 'JAZZ-STARS',
@@ -35,6 +39,7 @@ const DEMO_EVENTS: Prisma.EventCreateInput[] = [
     startsAt: at(26, 14, 0),
     price: 99_900,
     seatsAvailable: 250,
+    imageUrl: posterImage('jazz-night.jpg'),
   },
   {
     code: 'DEVSUMMIT-27',
@@ -44,6 +49,7 @@ const DEMO_EVENTS: Prisma.EventCreateInput[] = [
     startsAt: at(35, 3, 30),
     price: 499_900,
     seatsAvailable: 300,
+    imageUrl: posterImage('dev-summit.jpg'),
   },
   {
     code: 'CRICKET-FINAL',
@@ -53,6 +59,7 @@ const DEMO_EVENTS: Prisma.EventCreateInput[] = [
     startsAt: at(20, 13, 30),
     price: 250_000,
     seatsAvailable: 800,
+    imageUrl: posterImage('cricket-final.jpg'),
   },
   {
     code: 'SUNRISE-10K',
@@ -62,6 +69,7 @@ const DEMO_EVENTS: Prisma.EventCreateInput[] = [
     startsAt: at(15, 0, 30),
     price: 80_000,
     seatsAvailable: 1_000,
+    imageUrl: posterImage('sunrise-run.jpg'),
   },
   {
     code: 'CURTAIN-CALL',
@@ -71,6 +79,7 @@ const DEMO_EVENTS: Prisma.EventCreateInput[] = [
     startsAt: at(9, 14, 0),
     price: 60_000,
     seatsAvailable: 40,
+    imageUrl: posterImage('curtain-call.jpg'),
   },
 ];
 
@@ -103,7 +112,9 @@ async function main() {
   await seedUsers();
   await seedEvents();
 
-  console.log(`Seeded ${DEMO_USERS.length} users and ${DEMO_EVENTS.length} events.`);
+  console.log(
+    `Seeded ${DEMO_USERS.length} users and ${DEMO_EVENTS.length} events (${WITH_IMAGES ? 'with' : 'without'} demo images).`,
+  );
   for (const { role, email, password } of DEMO_USERS) {
     console.log(`  ${role.padEnd(5)} ${email} / ${password}`);
   }

@@ -1,4 +1,5 @@
 import type { EventSearchParams } from '../types/api';
+import { parseRupees } from '../utils/money';
 
 export const EVENT_CATEGORIES = ['concert', 'conference', 'sports', 'theatre'] as const;
 
@@ -34,10 +35,8 @@ export function hasActiveFilters(filters: EventFilters): boolean {
 }
 
 function rupeesToPaise(text: string): number | null {
-  const value = text.trim();
-  if (!/^\d+(\.\d{1,2})?$/.test(value)) return null;
-  const paise = Math.round(Number(value) * 100);
-  return paise <= MAX_PAISE ? paise : null;
+  const paise = parseRupees(text);
+  return paise !== null && paise <= MAX_PAISE ? paise : null;
 }
 
 export function validateFilters(filters: EventFilters): FilterErrors {

@@ -12,6 +12,11 @@ export function formatPrice(paise: number): string {
   return formatter.format(paise / 100);
 }
 
+/** Formats a whole count using Indian digit grouping (e.g. 1000000 -> "10,00,000"). */
+export function formatCount(count: number): string {
+  return count.toLocaleString('en-IN');
+}
+
 /** Formats an ISO date-time; omits timeZone in UI to use browser local time. */
 export function formatDateTime(iso: string, timeZone?: string): string {
   const date = new Date(iso);

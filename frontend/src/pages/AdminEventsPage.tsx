@@ -1,11 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  AlertCircle,
-  CalendarDays,
-  CheckCircle2,
-  Plus,
-  RefreshCw,
-} from 'lucide-react';
+import { AlertCircle, CalendarDays, Plus, RefreshCw } from 'lucide-react';
 import { deleteEvent } from '../api/admin';
 import { getErrorMessage } from '../api/errors';
 import { listUpcoming } from '../api/events';
@@ -14,6 +8,7 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 import { EventForm } from '../components/EventForm';
 import { EventsTable } from '../components/EventsTable';
 import { Loader } from '../components/Loader';
+import { Toast } from '../components/Toast';
 import type { EventItem } from '../types/api';
 import { formatCount } from '../utils/format';
 
@@ -31,8 +26,13 @@ export function AdminEventsPage() {
   const [status, setStatus] = useState<Status>('loading');
   const [errorMessage, setErrorMessage] = useState('');
   const [modal, setModal] = useState<ActiveModal>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ id: number; message: string } | null>(null);
+  const noticeCount = useRef(0);
   const latestRequest = useRef(0);
+
+  function announce(message: string) {
+    setNotice({ id: ++noticeCount.current, message });
+  }
 
   const load = useCallback(async ({ silent = false } = {}) => {
     const requestId = ++latestRequest.current;
@@ -61,7 +61,7 @@ export function AdminEventsPage() {
   function handleSaved(saved: EventItem) {
     const isEdit = modal?.kind === 'edit';
     setModal(null);
-    setNotice(isEdit ? `Saved changes to "${saved.name}".` : `Created "${saved.name}".`);
+    announce(isEdit ? `Saved changes to "${saved.name}".` : `Created "${saved.name}".`);
     void load({ silent: true });
   }
 
@@ -69,7 +69,7 @@ export function AdminEventsPage() {
     setModal(null);
     const total = formatCount(updated.seatsAvailable);
     const unit = updated.seatsAvailable === 1 ? 'seat' : 'seats';
-    setNotice(`Added seats to "${updated.name}". It now has ${total} ${unit} available.`);
+    announce(`Added seats to "${updated.name}". It now has ${total} ${unit} available.`);
     void load({ silent: true });
   }
 
@@ -80,7 +80,7 @@ export function AdminEventsPage() {
       void load({ silent: true });
       throw error;
     }
-    setNotice(`Deleted "${event.name}".`);
+    announce(`Deleted "${event.name}".`);
     void load({ silent: true });
   }
 
@@ -93,7 +93,7 @@ export function AdminEventsPage() {
       >
         <div className="absolute -right-32 -top-40 h-[450px] w-[450px] rounded-full bg-violet-300/25 blur-[120px]" />
         <div className="absolute -left-32 top-40 h-[350px] w-[350px] rounded-full bg-indigo-200/30 blur-[100px]" />
-      </div>
+    </div>
 
       {/* Page Header */}
       <section className="relative overflow-hidden rounded-[28px] border border-violet-100 bg-gradient-to-br from-violet-100 via-indigo-50 to-white px-6 py-8 sm:px-9 sm:py-10">
@@ -110,7 +110,7 @@ export function AdminEventsPage() {
           <div className="flex items-center gap-4">
             <div className="hidden h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-600 text-white shadow-lg shadow-violet-200 sm:flex">
               <CalendarDays size={27} aria-hidden="true" />
-            </div>
+    </div>
 
             <h1 className="text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
               Manage{' '}
@@ -118,7 +118,7 @@ export function AdminEventsPage() {
                 events
               </span>
             </h1>
-          </div>
+    </div>
 
           <button
             type="button"
@@ -128,18 +128,8 @@ export function AdminEventsPage() {
             <Plus size={19} aria-hidden="true" />
             Add event
           </button>
-        </div>
+    </div>
       </section>
-
-      {notice && (
-        <p
-          role="status"
-          className="flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm font-medium text-emerald-800 shadow-sm"
-        >
-          <CheckCircle2 size={21} aria-hidden="true" className="shrink-0 text-emerald-600" />
-          {notice}
-        </p>
-      )}
 
       {status === 'loading' && <Loader message="Loading events…" />}
 
@@ -151,7 +141,7 @@ export function AdminEventsPage() {
           <div className="flex items-center gap-3 text-rose-800">
             <AlertCircle size={22} aria-hidden="true" className="shrink-0" />
             <p className="text-sm font-medium">{errorMessage}</p>
-          </div>
+    </div>
 
           <button
             type="button"
@@ -161,18 +151,18 @@ export function AdminEventsPage() {
             <RefreshCw size={15} aria-hidden="true" />
             Try again
           </button>
-        </div>
+    </div>
       )}
 
       {status === 'ready' && events.length === 0 && (
         <div className="rounded-[24px] border border-violet-100 bg-white/90 px-6 py-16 text-center shadow-sm">
           <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-3xl bg-violet-50 text-violet-500">
             <CalendarDays size={36} aria-hidden="true" />
-          </div>
+    </div>
           <p className="text-sm font-medium text-slate-600">
             No upcoming events yet. Click &ldquo;Add event&rdquo; to create one.
           </p>
-        </div>
+    </div>
       )}
 
       {status === 'ready' && events.length > 0 && (
@@ -183,7 +173,7 @@ export function AdminEventsPage() {
             onAddSeats={(event) => openModal({ kind: 'addSeats', event })}
             onDelete={(event) => openModal({ kind: 'delete', event })}
           />
-        </div>
+    </div>
       )}
 
       {modal?.kind === 'create' && (
@@ -213,6 +203,9 @@ export function AdminEventsPage() {
           onConfirm={() => confirmDelete(modal.event)}
           onClose={() => setModal(null)}
         />
+      )}
+      {notice && (
+        <Toast key={notice.id} message={notice.message} onDismiss={() => setNotice(null)} />
       )}
     </div>
   );

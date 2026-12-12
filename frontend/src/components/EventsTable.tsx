@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import type { EventItem } from '../types/api';
 import { formatCount, formatDateTime, formatPrice } from '../utils/format';
+import { EventImage } from './EventImage';
 
 interface EventsTableProps {
   events: EventItem[];
@@ -93,10 +94,18 @@ export function EventsTable({ events, onEdit, onAddSeats, onDelete }: EventsTabl
                     </span>
                   </td>
 
-                  <td className="min-w-[180px] border-b border-violet-50 px-5 py-5">
-                    <span className="break-words font-bold leading-relaxed text-slate-900 transition-colors group-hover:text-violet-700">
-                      {event.name}
-                    </span>
+                  <td className="min-w-[220px] border-b border-violet-50 px-5 py-5">
+                    <div className="flex items-center gap-3">
+                      <EventImage
+                        name={event.name}
+                        category={event.category}
+                        imageUrl={event.imageUrl}
+                        className="h-10 w-14 shrink-0 rounded-lg"
+                      />
+                      <span className="break-words font-bold leading-relaxed text-slate-900 transition-colors group-hover:text-violet-700">
+                        {event.name}
+                      </span>
+                    </div>
                   </td>
 
                   <td className="min-w-[180px] border-b border-violet-50 px-5 py-5">

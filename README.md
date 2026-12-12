@@ -5,7 +5,7 @@ Users can register, log in, browse and filter upcoming events, book tickets with
 
 - **Backend:** REST API in Node.js, TypeScript, Express, and Prisma on SQLite with JWT authentication
 - **Frontend:** Single-page application in React, TypeScript, Tailwind CSS v4, and Vite
-- **Tests:** Jest + Supertest on the backend (441 tests) and Vitest + React Testing Library on the frontend (459 tests)
+- **Tests:** Jest + Supertest on the backend (441 tests) and Vitest + React Testing Library on the frontend (460 tests)
 
 ---
 
@@ -245,7 +245,7 @@ Tests:       441 passed, 441 total
 
 ```
 Test Files  38 passed (38)
-     Tests  459 passed (459)
+     Tests  460 passed (460)
 ```
 
 | Metric | Coverage |

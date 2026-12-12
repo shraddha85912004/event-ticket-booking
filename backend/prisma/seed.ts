@@ -105,7 +105,7 @@ async function seedEvents() {
 }
 
 async function main() {
-  if (process.env.NODE_ENV === 'production') {
+  if (process.env.NODE_ENV === 'production' && process.env.ALLOW_DEMO_SEED !== 'true') {
     throw new Error('Refusing to seed well-known demo credentials in production');
   }
 

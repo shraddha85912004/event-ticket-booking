@@ -141,6 +141,22 @@ describe('GET /api/bookings/me - response fields', () => {
       },
     });
   });
+
+  it('includes the event image in the event summary, or null when there is none', async () => {
+    const withImage = await seedEvent({
+      code: 'IMG',
+      imageUrl: '/uploads/poster.png',
+      startsAt: daysFromNow(3),
+    });
+    await seedBooking({ userId: alice.user.id, eventId: withImage.id, bookedAt: daysFromNow(-1) });
+    await seedBooking({ userId: alice.user.id, eventId: event.id, bookedAt: daysFromNow(-2) });
+
+    const res = await myBookings(alice.token);
+
+    expect(
+      res.body.map((booking: { event: { imageUrl: string | null } }) => booking.event.imageUrl),
+    ).toEqual(['/uploads/poster.png', null]);
+  });
 });
 
 describe('GET /api/bookings/me - cancellable flag', () => {

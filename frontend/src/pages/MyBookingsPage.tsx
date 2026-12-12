@@ -3,7 +3,6 @@ import {
   AlertCircle,
   ArrowRight,
   CheckCircle2,
-  Loader2,
   RefreshCw,
   Ticket,
   TicketCheck,
@@ -13,6 +12,7 @@ import { cancelBooking, getMyBookings } from '../api/bookings';
 import { getErrorMessage } from '../api/errors';
 import { BookingCard } from '../components/BookingCard';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { Loader } from '../components/Loader';
 import type { BookingWithEvent } from '../types/api';
 
 type Status = 'loading' | 'ready' | 'error';
@@ -105,41 +105,7 @@ export function MyBookingsPage() {
         </p>
       )}
 
-      {status === 'loading' && (
-        <div className="space-y-5">
-          <p
-            aria-live="polite"
-            className="flex items-center gap-2.5 text-sm font-medium text-slate-600"
-          >
-            <Loader2 size={20} aria-hidden="true" className="animate-spin text-violet-600" />
-            Loading your bookings…
-          </p>
-
-          <div aria-hidden="true" className="grid animate-pulse gap-6 md:grid-cols-2">
-            {Array.from({ length: 4 }, (_, index) => (
-              <div
-                key={index}
-                className="overflow-hidden rounded-[24px] border border-violet-100 bg-white shadow-sm"
-              >
-                <div className="h-1.5 bg-violet-200" />
-                <div className="space-y-4 p-6">
-                  <div className="flex justify-between gap-4">
-                    <div className="h-5 w-2/3 rounded-lg bg-slate-200" />
-                    <div className="h-6 w-20 rounded-full bg-violet-100" />
-                  </div>
-                  <div className="h-4 w-1/2 rounded-lg bg-slate-100" />
-                  <div className="h-4 w-2/3 rounded-lg bg-slate-100" />
-                  <div className="h-20 rounded-2xl bg-violet-50" />
-                  <div className="flex items-center justify-between border-t border-dashed border-violet-100 pt-4">
-                    <div className="h-4 w-32 rounded-lg bg-slate-100" />
-                    <div className="h-9 w-20 rounded-xl bg-violet-100" />
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
+      {status === 'loading' && <Loader message="Loading your bookings…" />}
 
       {status === 'error' && (
         <div

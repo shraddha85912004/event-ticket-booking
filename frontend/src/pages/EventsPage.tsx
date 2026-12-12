@@ -5,6 +5,7 @@ import { getErrorMessage } from '../api/errors';
 import { listUpcoming, searchEvents } from '../api/events';
 import { BookingModal } from '../components/BookingModal';
 import { EventCard } from '../components/EventCard';
+import { Loader } from '../components/Loader';
 import { SearchBar } from '../components/SearchBar';
 import {
   emptyFilters,
@@ -184,33 +185,7 @@ export function EventsPage() {
         )}
       </div>
 
-      {/* Loading Skeleton */}
-      {status === 'loading' && (
-        <div
-          aria-live="polite"
-          aria-label="Loading events"
-          className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
-        >
-          <p className="sr-only">Loading events…</p>
-          {Array.from({ length: 6 }, (_, index) => (
-            <div
-              key={index}
-              className="animate-pulse overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-sm"
-            >
-              <div className="h-44 bg-gradient-to-r from-violet-100 to-indigo-100" />
-              <div className="space-y-4 p-5">
-                <div className="h-5 w-3/4 rounded-lg bg-slate-200" />
-                <div className="h-4 w-1/2 rounded-lg bg-slate-100" />
-                <div className="h-4 w-2/3 rounded-lg bg-slate-100" />
-                <div className="flex items-center justify-between pt-4">
-                  <div className="h-4 w-24 rounded-lg bg-slate-100" />
-                  <div className="h-10 w-28 rounded-xl bg-violet-100" />
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+      {status === 'loading' && <Loader message="Loading events…" />}
 
       {/* Error State */}
       {status === 'error' && (

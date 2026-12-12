@@ -3,7 +3,6 @@ import {
   AlertCircle,
   CalendarDays,
   CheckCircle2,
-  Loader2,
   Plus,
   RefreshCw,
 } from 'lucide-react';
@@ -14,6 +13,7 @@ import { AddSeatsModal } from '../components/AddSeatsModal';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { EventForm } from '../components/EventForm';
 import { EventsTable } from '../components/EventsTable';
+import { Loader } from '../components/Loader';
 import type { EventItem } from '../types/api';
 import { formatCount } from '../utils/format';
 
@@ -141,28 +141,7 @@ export function AdminEventsPage() {
         </p>
       )}
 
-      {status === 'loading' && (
-        <div className="rounded-[24px] border border-violet-100 bg-white/90 p-6 shadow-sm">
-          <p aria-live="polite" className="flex items-center gap-3 text-sm font-medium text-slate-600">
-            <Loader2 size={20} aria-hidden="true" className="animate-spin text-violet-600" />
-            Loading events…
-          </p>
-
-          <div aria-hidden="true" className="mt-6 animate-pulse space-y-4">
-            {Array.from({ length: 5 }, (_, index) => (
-              <div
-                key={index}
-                className="flex items-center gap-5 rounded-xl border border-violet-50 p-4"
-              >
-                <div className="h-8 w-16 rounded-lg bg-violet-100" />
-                <div className="h-4 flex-1 rounded-lg bg-slate-100" />
-                <div className="hidden h-4 w-24 rounded-lg bg-slate-100 sm:block" />
-                <div className="h-8 w-20 rounded-lg bg-violet-50" />
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
+      {status === 'loading' && <Loader message="Loading events…" />}
 
       {status === 'error' && (
         <div

@@ -1,0 +1,302 @@
+/* ========================================
+   EVENTORA PREMIUM LOADER
+======================================== */
+
+.eventora-loader {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  isolation: isolate;
+  overflow: hidden;
+
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    #ede5ff 0%,
+    #faf8ff 65%,
+    #ffffff 100%
+  );
+
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+.eventora-loader-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  width: 100%;
+  height: 100dvh;
+}
+
+.eventora-loader-section {
+  width: 100%;
+  min-height: 340px;
+  border: 1px solid #ede9fe;
+  border-radius: 28px;
+}
+
+.eventora-loader-content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+}
+
+/* ========================================
+   FLOATING TICKETS
+======================================== */
+
+.eventora-ticket-stack {
+  position: relative;
+  width: 240px;
+  height: 135px;
+  margin: 0 auto 20px;
+  perspective: 600px;
+}
+
+.eventora-ticket {
+  position: absolute;
+  top: 28px;
+  left: 55px;
+  display: flex;
+  align-items: center;
+  width: 130px;
+  height: 80px;
+  padding-left: 25px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 13px;
+  color: #ffffff;
+  box-shadow:
+    0 12px 25px rgba(76, 29, 149, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  will-change: transform;
+  animation: eventora-ticket-fan 3s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.eventora-ticket::before,
+.eventora-ticket::after {
+  content: '';
+  position: absolute;
+  right: 25px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #f0eaff;
+}
+
+.eventora-ticket::before {
+  top: -6px;
+}
+
+.eventora-ticket::after {
+  bottom: -6px;
+}
+
+.ticket-perforation {
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  right: 30px;
+  border-left: 1px dashed rgba(255, 255, 255, 0.5);
+}
+
+.ticket-music {
+  z-index: 1;
+  background: linear-gradient(135deg, #c4b5fd, #8b5cf6);
+  --ticket-x: -48px;
+  --ticket-y: 4px;
+  --ticket-rotation: -19deg;
+}
+
+.ticket-sports {
+  z-index: 2;
+  background: linear-gradient(135deg, #818cf8, #4f46e5);
+  --ticket-x: 48px;
+  --ticket-y: 4px;
+  --ticket-rotation: 19deg;
+}
+
+.ticket-main {
+  z-index: 3;
+  background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+  --ticket-x: 0px;
+  --ticket-y: -12px;
+  --ticket-rotation: -3deg;
+}
+
+@keyframes eventora-ticket-fan {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+
+  35%,
+  75% {
+    transform: translate(var(--ticket-x), var(--ticket-y)) rotate(var(--ticket-rotation));
+  }
+}
+
+/* ========================================
+   TYPOGRAPHY REVEAL
+======================================== */
+
+.eventora-loader-brand {
+  position: relative;
+  display: inline-block;
+  font-size: 48px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -2.8px;
+  color: #d8c9f5;
+}
+
+.eventora-loader-brand span {
+  color: #c4b5fd;
+}
+
+.eventora-brand-reveal {
+  position: absolute;
+  inset: 0;
+  color: #5b21b6;
+  clip-path: inset(0 100% 0 0);
+  animation: eventora-text-reveal 3s ease-in-out infinite;
+}
+
+.eventora-brand-reveal span {
+  color: #a78bfa;
+}
+
+@keyframes eventora-text-reveal {
+  0% {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  35%,
+  85% {
+    clip-path: inset(0 0 0 0);
+  }
+
+  100% {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+/* ========================================
+   BRAND TAGLINE & PROGRESS BAR
+======================================== */
+
+.eventora-loader-tagline {
+  margin: 12px 0 0;
+  color: #80728f;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 2px;
+  line-height: 1.6;
+}
+
+.eventora-loader-track {
+  width: 120px;
+  height: 3px;
+  margin-top: 28px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #e5dbf7;
+}
+
+.eventora-loader-progress {
+  width: 40%;
+  height: 100%;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #c4b5fd, #8b5cf6, #7c3aed);
+  animation: eventora-progress-slide 1.6s ease-in-out infinite;
+}
+
+@keyframes eventora-progress-slide {
+  0% {
+    transform: translateX(-100%);
+  }
+
+  100% {
+    transform: translateX(350%);
+  }
+}
+
+/* ========================================
+   COMPACT SECTION LOADER
+======================================== */
+
+.eventora-loader-section .eventora-ticket-stack {
+  transform: scale(0.85);
+  margin-bottom: 5px;
+}
+
+.eventora-loader-section .eventora-loader-brand {
+  font-size: 36px;
+  letter-spacing: -1.8px;
+}
+
+.eventora-loader-section .eventora-loader-tagline {
+  font-size: 10px;
+  letter-spacing: 1.5px;
+}
+
+/* ========================================
+   RESPONSIVE DESIGN & ACCESSIBILITY
+======================================== */
+
+@media (max-width: 640px) {
+  .eventora-loader-content {
+    padding: 16px;
+  }
+
+  .eventora-ticket-stack {
+    transform: scale(0.85);
+    margin-bottom: 5px;
+  }
+
+  .eventora-loader-brand {
+    font-size: 38px;
+    letter-spacing: -2px;
+  }
+
+  .eventora-loader-tagline {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+  }
+
+  .eventora-loader-section {
+    min-height: 280px;
+    border-radius: 20px;
+  }
+
+  .eventora-loader-section .eventora-ticket-stack {
+    transform: scale(0.75);
+  }
+
+  .eventora-loader-section .eventora-loader-brand {
+    font-size: 30px;
+  }
+
+  .eventora-loader-track {
+    margin-top: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eventora-loader *,
+  .eventora-loader *::before,
+  .eventora-loader *::after {
+    animation: none !important;
+  }
+
+  .eventora-ticket {
+    transform: translate(var(--ticket-x), var(--ticket-y)) rotate(var(--ticket-rotation));
+  }
+
+  .eventora-brand-reveal {
+    clip-path: none;
+  }
+}

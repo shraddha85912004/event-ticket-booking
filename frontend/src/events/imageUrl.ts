@@ -6,13 +6,16 @@ export const IMAGE_URL_MESSAGE = 'Enter a link starting with http:// or https://
 
 const MAX_URL_LENGTH = 2048;
 const UPLOADS_PREFIX = '/uploads/';
+const EVENTS_PREFIX = '/events/';
+const LOCAL_PREFIXES = [UPLOADS_PREFIX, EVENTS_PREFIX] as const;
 const SAFE_SEGMENT = /^[A-Za-z0-9._-]+$/;
 
-/** /uploads/<one or more safe segments>: no empty, "." or ".." segments, no percent-encoding. */
-function isUploadPath(value: string): boolean {
-  if (!value.startsWith(UPLOADS_PREFIX)) return false;
+/** <prefix><one or more safe segments>: no empty, "." or ".." segments, no percent-encoding. */
+function isLocalPath(value: string): boolean {
+  const prefix = LOCAL_PREFIXES.find((candidate) => value.startsWith(candidate));
+  if (!prefix) return false;
   return value
-    .slice(UPLOADS_PREFIX.length)
+    .slice(prefix.length)
     .split('/')
     .every((segment) => SAFE_SEGMENT.test(segment) && segment !== '.' && segment !== '..');
 }
@@ -35,7 +38,7 @@ function isHttpUrl(value: string): boolean {
 /** Mirrors backend imageUrl rules so the UI never renders or sends what the API rejects. */
 function isSafeImageUrl(value: string): boolean {
   if (value.length > MAX_URL_LENGTH || /\s/.test(value)) return false;
-  return value.startsWith('/') ? isUploadPath(value) : isHttpUrl(value);
+  return value.startsWith('/') ? isLocalPath(value) : isHttpUrl(value);
 }
 
 /** Returns the API server origin (e.g. "http://localhost:4000") or "" for relative API URLs. */
@@ -49,7 +52,7 @@ function originOf(apiUrl: string): string {
 
 /**
  * Resolves an image path for <img src>: local /uploads/ paths are prefixed with the API origin,
- * while absolute http(s) URLs are preserved. Unsafe or blank values return null.
+ * bundled /events/ posters stay frontend-relative, and absolute http(s) URLs are preserved.
  */
 export function resolveImageUrl(
   value: string | null | undefined,
@@ -57,7 +60,7 @@ export function resolveImageUrl(
 ): string | null {
   const trimmed = value?.trim();
   if (!trimmed || !isSafeImageUrl(trimmed)) return null;
-  return trimmed.startsWith('/') ? `${originOf(apiUrl)}${trimmed}` : trimmed;
+  return trimmed.startsWith(UPLOADS_PREFIX) ? `${originOf(apiUrl)}${trimmed}` : trimmed;
 }
 
 /** Validates an optional pasted image link, returning an error message or null. */

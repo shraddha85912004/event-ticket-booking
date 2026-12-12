@@ -11,6 +11,7 @@ const unsafe = [
   '//evil.example/poster.png',
   '/etc/passwd',
   '/uploads/../secret.png',
+  '/events/../secret.png',
   'poster.png',
   'example.com/poster.png',
   'https://example.com/my poster.png',
@@ -50,6 +51,10 @@ describe('resolveImageUrl', () => {
     expect(resolveImageUrl('/uploads/a.png', '/api')).toBe('/uploads/a.png');
   });
 
+  it('keeps bundled /events/ paths relative to the frontend regardless of the API URL', () => {
+    expect(resolveImageUrl('/events/indie-concert.jpg', API)).toBe('/events/indie-concert.jpg');
+  });
+
   it.each(unsafe)('returns null for the unsafe value %s', (value) => {
     expect(resolveImageUrl(value, API)).toBeNull();
   });
@@ -61,6 +66,7 @@ describe('validateImageUrl', () => {
     '   ',
     '/uploads/poster.png',
     '/uploads/events/poster-1.webp',
+    '/events/indie-concert.jpg',
     'https://example.com/poster.png',
     'http://localhost:4000/uploads/poster.png',
     '  https://example.com/poster.png  ',

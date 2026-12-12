@@ -21,6 +21,7 @@ describe.each(schemas)('imageUrl in the %s schema', (_name, schema, base) => {
       '/uploads/events/poster-1.webp',
       '/uploads/photo.v2.final.png',
       '/uploads/a..b.png',
+      '/events/indie-concert.jpg',
       'https://example.com/poster.png',
       'http://example.com/poster.png',
       'https://cdn.example.com:8443/img/p.jpg?w=400&h=300#top',
@@ -81,6 +82,9 @@ describe.each(schemas)('imageUrl in the %s schema', (_name, schema, base) => {
       '/uploads/a b.png',
       '/uploads/a\\b.png',
       '/uploads/poster.png?x=1',
+      '/events',
+      '/events/',
+      '/events/../secret.txt',
       // malformed absolute URLs
       'http://',
       'https://',

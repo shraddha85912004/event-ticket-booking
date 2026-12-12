@@ -1,17 +1,19 @@
 import { z } from 'zod';
-import { UPLOADS_URL_PREFIX } from '../../config/uploads';
+import { EVENTS_URL_PREFIX, UPLOADS_URL_PREFIX } from '../../config/uploads';
 
 const MAX_LENGTH = 2048;
 const SAFE_SEGMENT = /^[A-Za-z0-9._-]+$/;
+const LOCAL_PREFIXES = [UPLOADS_URL_PREFIX, EVENTS_URL_PREFIX] as const;
 
 const IMAGE_URL_MESSAGE =
   'Image must be an uploaded file path like /uploads/poster.png or an http(s) URL';
 
-/** /uploads/<one or more safe segments>: no empty, "." or ".." segments, no percent-encoding. */
-function isUploadPath(value: string): boolean {
-  if (!value.startsWith(UPLOADS_URL_PREFIX)) return false;
+/** <prefix><one or more safe segments>: no empty, "." or ".." segments, no percent-encoding. */
+function isLocalPath(value: string): boolean {
+  const prefix = LOCAL_PREFIXES.find((candidate) => value.startsWith(candidate));
+  if (!prefix) return false;
   return value
-    .slice(UPLOADS_URL_PREFIX.length)
+    .slice(prefix.length)
     .split('/')
     .every((segment) => SAFE_SEGMENT.test(segment) && segment !== '.' && segment !== '..');
 }
@@ -35,7 +37,7 @@ function isHttpUrl(value: string): boolean {
 function isValidImageUrl(value: string): boolean {
   // Whitespace is rejected up front because the URL parser would silently percent-encode it.
   if (value.length > MAX_LENGTH || /\s/.test(value)) return false;
-  return value.startsWith('/') ? isUploadPath(value) : isHttpUrl(value);
+  return value.startsWith('/') ? isLocalPath(value) : isHttpUrl(value);
 }
 
 /**

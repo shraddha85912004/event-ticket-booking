@@ -1,4 +1,4 @@
-import { formatDateTime, formatPrice } from '../../utils/format';
+import { formatCount, formatDateTime, formatPrice } from '../../utils/format';
 
 describe('formatPrice', () => {
   it.each([
@@ -41,5 +41,16 @@ describe('formatDateTime', () => {
 
   it('does not throw on an invalid date', () => {
     expect(formatDateTime('not a date')).toBe('Invalid date');
+  });
+});
+
+describe('formatCount', () => {
+  it.each([
+    [0, '0'],
+    [75, '75'],
+    [1_000, '1,000'],
+    [1_000_000, '10,00,000'],
+  ])('formats %i as %s', (count, expected) => {
+    expect(formatCount(count)).toBe(expected);
   });
 });

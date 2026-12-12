@@ -1,4 +1,5 @@
 import { FormEvent, useState } from 'react';
+import { AlertCircle, ArrowRight, Loader2, LockKeyhole, Mail } from 'lucide-react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { getErrorMessage } from '../api/errors';
 import { getRedirectTarget } from '../auth/redirect';
@@ -6,6 +7,8 @@ import { useAuth } from '../auth/useAuth';
 import { LoginErrors, validateLogin } from '../auth/validation';
 import { AuthCard } from '../components/AuthCard';
 import { FormField } from '../components/FormField';
+
+const ICON_STYLE = 'pointer-events-none absolute left-3.5 top-[42px] z-10 text-violet-400';
 
 export function LoginPage() {
   const { isAuthenticated, login } = useAuth();
@@ -45,42 +48,66 @@ export function LoginPage() {
       footer={
         <>
           New to Eventora?{' '}
-          <Link to="/register" className="font-medium text-indigo-600 hover:text-indigo-500">
+          <Link
+            to="/register"
+            className="font-bold text-violet-600 underline-offset-4 transition-colors hover:text-violet-800 hover:underline"
+          >
             Create an account
           </Link>
         </>
       }
     >
-      <form noValidate onSubmit={handleSubmit} className="space-y-4">
-        <FormField
-          id="email"
-          label="Email"
-          type="email"
-          autoComplete="email"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          error={errors.email}
-        />
-        <FormField
-          id="password"
-          label="Password"
-          type="password"
-          autoComplete="current-password"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-          error={errors.password}
-        />
+      <form noValidate onSubmit={handleSubmit} className="space-y-5">
+        <div className="relative [&_input]:pl-11">
+          <Mail size={18} aria-hidden="true" className={ICON_STYLE} />
+          <FormField
+            id="email"
+            label="Email"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            error={errors.email}
+          />
+        </div>
+
+        <div className="relative [&_input]:pl-11">
+          <LockKeyhole size={18} aria-hidden="true" className={ICON_STYLE} />
+          <FormField
+            id="password"
+            label="Password"
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            error={errors.password}
+          />
+        </div>
+
         {submitError && (
-          <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">
+          <p
+            role="alert"
+            className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm leading-relaxed text-rose-700"
+          >
+            <AlertCircle size={18} aria-hidden="true" className="mt-0.5 shrink-0" />
             {submitError}
           </p>
         )}
+
         <button
           type="submit"
           disabled={submitting}
-          className="w-full rounded-lg bg-indigo-600 px-4 py-2.5 font-semibold text-white shadow-sm transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60"
+          className="group flex h-12 w-full items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-5 text-sm font-semibold text-white shadow-lg shadow-violet-200 transition-all duration-200 hover:from-violet-700 hover:to-indigo-700 hover:shadow-violet-300 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none"
         >
+          {submitting && <Loader2 size={18} aria-hidden="true" className="animate-spin" />}
           {submitting ? 'Logging in…' : 'Log in'}
+          {!submitting && (
+            <ArrowRight
+              size={18}
+              aria-hidden="true"
+              className="transition-transform duration-200 group-hover:translate-x-1"
+            />
+          )}
         </button>
       </form>
     </AuthCard>

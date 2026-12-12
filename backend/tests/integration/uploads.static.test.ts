@@ -1,4 +1,3 @@
-import type { IncomingMessage } from 'node:http';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -10,7 +9,7 @@ import { disconnectDb, resetDatabase } from '../helpers/db';
 import { pngImage } from '../helpers/images';
 
 /** Collects a response body as raw bytes, so image content can be compared exactly. */
-const asBinary = (res: IncomingMessage, callback: (error: Error | null, body: Buffer) => void) => {
+const asBinary = (res: request.Response, callback: (error: Error | null, body: Buffer) => void) => {
   const chunks: Buffer[] = [];
   res.on('data', (chunk: Buffer) => chunks.push(chunk));
   res.on('end', () => callback(null, Buffer.concat(chunks)));

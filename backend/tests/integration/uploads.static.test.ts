@@ -28,6 +28,7 @@ beforeEach(async () => {
   uploadsDir = path.join(root, 'uploads');
   await fs.mkdir(uploadsDir);
   await fs.writeFile(path.join(root, 'secret.txt'), 'TOP-SECRET'); // outside the uploads folder
+  await fs.writeFile(path.join(root, 'secret.png'), 'TOP-SECRET'); // canary with allowed extension
   await fs.writeFile(path.join(uploadsDir, '.hidden'), 'HIDDEN-SECRET');
   app = createApp({ imageStorage: new LocalDiskStorage(uploadsDir), uploadsDir });
 });
@@ -93,6 +94,8 @@ describe('GET /uploads - what is never served', () => {
     '/uploads/%2e%2e/secret.txt',
     '/uploads/....//secret.txt',
     '/uploads/sub/..%2f..%2fsecret.txt',
+    '/uploads/..%2fsecret.png',
+    '/uploads/%2e%2e%2fsecret.png',
   ])('does not let %s escape the folder', async (url) => {
     const res = await request(app).get(url);
 

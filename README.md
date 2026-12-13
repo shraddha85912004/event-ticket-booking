@@ -134,58 +134,76 @@ Base URL: `http://localhost:4000/api`. All routes except `/health` and `/auth/*`
 | POST | `/bookings/:id/cancel` | User | Cancel own upcoming `CONFIRMED` booking and release seats back to the event |
 | POST | `/uploads` | Admin | Upload an `image` file (`multipart/form-data`, PNG/JPEG/WebP ≤ 5 MB) returning `{ "url": ... }` |
 
+Each event has a unique `id` (CUID) and `code`, plus `name`, `venue`, `category`, `startsAt` (ISO UTC date-time), `price` (integer paise), `seatsAvailable`, and an optional `imageUrl`.
+
+Every error uses the same JSON shape, `{ "error": "..." }`, with matching HTTP status codes: `400` for validation errors, `401` when unauthenticated, `403` for non-admin access or cancelling another user's booking, `404` when a record doesn't exist, `409` for duplicate codes/emails, insufficient seats, started events, or deleting events with bookings, `413` for uploads over 5 MB, and `415` for unsupported file types.
+
 ---
 
 ## Getting started
 
 ### Prerequisites
 
-- Node.js 20+ and npm
-- SQLite (handled automatically by Prisma)
+- Node.js 20 or newer, and npm
+- Git
 
-### 1. Clone and configure the backend
+### 1. Clone
 
 ```bash
 git clone https://github.com/shraddha85912004/event-ticket-booking.git
-cd event-ticket-booking/backend
+cd event-ticket-booking
+```
+
+### 2. Backend
+
+```bash
+cd backend
 npm install
+cp .env.example .env          # on Windows PowerShell: copy .env.example .env
 ```
 
-Create `backend/.env` from `backend/.env.example`:
+Edit `backend/.env` if needed:
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `PORT` | `4000` | API port |
+| `DATABASE_URL` | `file:./dev.db?connection_limit=1&socket_timeout=15` | SQLite database file |
+| `JWT_SECRET` | — | **Set a strong random secret string** |
+| `JWT_EXPIRES_IN_SECONDS` | `3600` | JWT lifetime in seconds |
+| `CORS_ORIGIN` | `http://localhost:5173` | Allowed frontend origin(s) |
+| `STORAGE_DRIVER` | `local` | `local` (`UPLOAD_DIR`) or `cloudinary` (`CLOUDINARY_*`) |
+| `SEED_DEMO_IMAGES` | `true` | Attach bundled `/events/` posters when seeding |
+
+Create the database, load demo users/events, and start the API:
 
 ```bash
-cp .env.example .env
+npx prisma migrate deploy     # creates dev.db and applies migrations
+npm run db:seed               # adds admin/user accounts and 6 sample events
+npm run dev                   # http://localhost:4000
 ```
 
-Apply database migrations and seed demo users and events (with local poster images from `frontend/public/events/`):
-
-```bash
-npx prisma migrate deploy
-npm run db:seed
-```
-
-Seeded demo accounts (development only):
-- **Admin:** `admin@eventora.dev` / `Admin@12345`
-- **User:** `user@eventora.dev` / `User@12345`
-
-Start the backend API server (default `http://localhost:4000`):
-
-```bash
-npm run dev
-```
-
-### 2. Configure and start the frontend
+### 3. Frontend
 
 In a second terminal:
 
 ```bash
-cd ../frontend
+cd frontend
 npm install
-cp .env.example .env
-npm run dev
+cp .env.example .env          # sets VITE_API_URL=http://localhost:4000/api
+npm run dev                   # http://localhost:5173
 ```
 
-Open `http://localhost:5173` in your browser.
+### 4. Log in
+
+- **Admin:** `admin@eventora.dev` / `Admin@12345`
+- **User:** `user@eventora.dev` / `User@12345` (or register a new account from `/register`)
+
+### Production build
+
+```bash
+cd backend  && npm run build && npm start
+cd frontend && npm run build              # output in frontend/dist
+```
 
 ---
 
@@ -193,13 +211,13 @@ Open `http://localhost:5173` in your browser.
 
 ### Backend
 
-Integration tests run against a dedicated SQLite database (`backend/prisma/test.db`). Ensure migrations are applied to `test.db` before running Jest:
+Integration tests run against a dedicated SQLite test database (`backend/prisma/test.db`), which is reset between tests. Ensure migrations are applied before running Jest:
 
 ```bash
 cd backend
 DATABASE_URL="file:./test.db" npx prisma migrate deploy
-npm test
-npm run test:coverage
+npm test                  # all 23 Jest suites (441 tests)
+npm run test:coverage     # with coverage report
 ```
 
 > On Windows PowerShell, set the test DB URL with `$env:DATABASE_URL="file:./test.db"; npx prisma migrate deploy`.
@@ -210,13 +228,25 @@ npm run test:coverage
 cd frontend
 npm run lint
 npm run build
-npm test
-npm run test:coverage
+npm test                  # all 38 Vitest files (460 tests)
+npm run test:coverage     # with v8 coverage report
+```
+
+### TDD workflow
+
+Every feature was built Red → Green → Refactor, visible across the commit history:
+
+```text
+test(auth): add failing tests for login credentials          <- RED
+feat(auth): implement POST /api/auth/login with JWT          <- GREEN
+refactor(auth): omit navbar on auth routes and tighten card  <- REFACTOR
 ```
 
 ---
 
 ## Test report
+
+All tests below were verified on the `dev` branch.
 
 ### Backend — Jest & Supertest (`jest --coverage --runInBand`)
 
@@ -225,12 +255,11 @@ Test Suites: 23 passed, 23 total
 Tests:       441 passed, 441 total
 ```
 
-| Metric | Coverage |
-|---|---|
-| Statements | **96.88%** |
-| Branches | **82.06%** |
-| Functions | **99.09%** |
-| Lines | **96.72%** |
+**Coverage**
+
+| Statements | Branches | Functions | Lines |
+|---|---|---|---|
+| **96.88%** | **82.06%** | **99.09%** | **96.72%** |
 
 | Module | Statements | Lines |
 |---|---|---|
@@ -241,6 +270,8 @@ Tests:       441 passed, 441 total
 | `src/modules/uploads/storage` | 100% | 100% |
 | `src/middleware` | 85.00% | 85.00% |
 
+The only uncovered paths are defensive fallback branches in `errorHandler.ts` and environment-branch helpers in `clock.ts` and `env.ts`.
+
 ### Frontend — Vitest & React Testing Library (`vitest run --coverage`)
 
 ```
@@ -248,12 +279,11 @@ Test Files  38 passed (38)
      Tests  460 passed (460)
 ```
 
-| Metric | Coverage |
-|---|---|
-| Statements | **95.93%** |
-| Branches | **94.89%** |
-| Functions | **94.40%** |
-| Lines | **95.93%** |
+**Coverage**
+
+| Statements | Branches | Functions | Lines |
+|---|---|---|---|
+| **95.95%** | **94.89%** | **94.40%** | **95.95%** |
 
 | Directory | Statements | Lines |
 |---|---|---|
@@ -262,8 +292,10 @@ Test Files  38 passed (38)
 | `src/pages` | 100% | 100% |
 | `src/routes` | 100% | 100% |
 | `src/utils` | 100% | 100% |
-| `src/components` | 93.16% | 93.16% |
+| `src/components` | 93.09% | 93.09% |
 | `src/api` | 91.39% | 91.39% |
+
+The lowest coverage is in `src/api/auth.ts` (mocked at the API boundary in `LoginPage` / `RegisterPage` integration specs) and responsive mobile drawer interactions in `Navbar.tsx`.
 
 ---
 

@@ -16,7 +16,6 @@ Users can register, log in, browse and filter upcoming events, book tickets with
 - [Architecture](#architecture)
 - [API reference](#api-reference)
 - [Getting started](#getting-started)
-- [Deployment](#deployment)
 - [Running the tests](#running-the-tests)
 - [Test report](#test-report)
 - [Screenshots](#screenshots)
@@ -187,25 +186,6 @@ npm run dev
 ```
 
 Open `http://localhost:5173` in your browser.
-
----
-
-## Deployment
-
-The repository includes deployment configs for hosting the frontend on **Vercel** (`frontend/vercel.json`) and the backend API on **Render** (`render.yaml`):
-
-### Frontend (Vercel)
-
-1. Import the repository on Vercel with **Root Directory** set to `frontend`.
-2. Set `VITE_API_URL` to your deployed backend API URL (e.g. `https://<your-render-service>.onrender.com/api`).
-3. [frontend/vercel.json](frontend/vercel.json) rewrites all client routes to `index.html` so deep links and refreshes on `/login`, `/bookings`, or `/admin/events` work directly.
-
-### Backend (Render)
-
-1. Create a Web Service from `render.yaml` (or set **Root Directory** to `backend`, build `npm ci --include=dev && npx prisma generate && npm run build`, start `npx prisma migrate deploy && npm start`, and health check `/api/health`).
-2. Configure `CORS_ORIGIN` with your deployed frontend URL (comma-separated if multiple) and generate `JWT_SECRET`.
-3. For persistent uploaded images across restarts, set `STORAGE_DRIVER=cloudinary` alongside `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET`.
-4. To populate demo events and accounts in a demo environment, run `ALLOW_DEMO_SEED=true npm run db:seed` once in the service shell (seeding in production is blocked by default).
 
 ---
 

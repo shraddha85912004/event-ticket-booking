@@ -26,22 +26,22 @@ Users can register, log in, browse and filter upcoming events, book tickets with
 ## Features
 
 **All users**
-- Register and log in with JWT authentication; tokens are persisted on the client and attached automatically via an Axios request interceptor.
-- Browse all upcoming events sorted soonest-first, complete with poster images, category badges, INR pricing formatted with Indian digit grouping, and live seat counts.
-- Filter upcoming events by name, venue, category (`concert`, `conference`, `sports`, `theatre`), date range, and min/max price (validated in rupees, queried in integer paise).
-- Book tickets for any upcoming event with available seats. Ticket quantities are validated on both client and server, and booking total is frozen at the ticket price at booking time.
-- View booking history in **My Bookings** (newest first) with a server-computed `cancellable` flag and safe confirmation dialog before cancelling and returning seats to inventory.
+- Register and log in. Logging in returns a JWT, which the client stores and sends with every API request.
+- Browse upcoming events with poster images, category tags, prices in INR and available seats.
+- Search and filter events by name, venue, category, date range and price range.
+- Book tickets for an event. The book button is disabled when an event is sold out or has already started.
+- View your bookings on the My Bookings page and cancel any upcoming booking to return its seats.
 
 **Administrators**
-- Manage upcoming events from a dedicated **Manage events** table with poster thumbnails and responsive actions.
-- Create and edit events through a shared modal form with uniqueness enforcement on `code`, `Upload image` file upload (PNG/JPEG/WebP up to 5 MB inspected from magic bytes), or safe `http(s)` image URL input.
-- Add seats to existing events up to the capacity cap (`1,000,000` total seats) and delete events without existing bookings behind confirmation dialogs.
-- Receive accessible, auto-dismissing toast notifications for create, update, add-seats, and delete results.
+- Add and edit events through a reusable modal form.
+- Delete an event or add more seats to it, with confirmation before deleting.
+- Upload an event poster image or paste an image link. Uploaded files are saved on local disk in development or on Cloudinary in production.
+- See toast notifications when actions succeed.
 
 **Throughout**
-- Responsive layout across desktop and mobile viewports, including a slide-down mobile navigation drawer.
-- Route guards (`ProtectedRoute`, `AdminRoute`) on the client and middleware enforcement (`authenticate`, `requireAdmin`) on the server.
-- Consistent `{ error }` JSON error responses produced by centralized Zod and `AppError` handling.
+- A responsive layout that works from phone to desktop.
+- Validation on both sides, with clear error messages.
+- Routes are protected on the client, and roles are enforced on the server.
 
 ---
 
@@ -64,18 +64,19 @@ Users can register, log in, browse and filter upcoming events, book tickets with
 
 ## Architecture
 
-Each backend feature module follows a clean layered architecture where dependencies point inward:
+The backend is split into feature modules. Each module has the same layers, and each layer depends only on the layer below it:
 
 ```
-routes  →  controller  →  service  →  repository  →  Prisma / SQLite
- (HTTP)    (Zod/res)      (rules)     (DB access)
+routes  →  controller  →  service  →  repository  →  Prisma / database
+ (HTTP)    (req/res)      (rules)     (data access)
 ```
 
-- **Routes** wire middleware (`authenticate`, `requireAdmin`, `receiveImage`) and endpoints.
-- **Controllers** parse and validate requests with Zod schemas and serialize HTTP responses.
-- **Services** enforce business rules (e.g., booking only upcoming events within available seats, locking price at booking time, atomic conditional seat reservation/release, and only allowing owners to cancel before `startsAt`) using an injected `Clock` so time-sensitive behaviour is deterministic in tests.
-- **Transactions:** Booking creation, seat additions, and cancellations execute inside Prisma transactions (`runInTransaction`) with write-first conditional `updateMany` predicates so concurrent requests never overbook or double-cancel.
-- **Pluggable Image Storage:** Upload handling validates PNG, JPEG, and WebP signatures by inspecting raw file bytes (`detectImageType`), then persists via `ImageStorage` (`LocalDiskStorage` for local development or `CloudinaryStorage` when `STORAGE_DRIVER=cloudinary`).
+- **Routes** wire up auth middleware (`authenticate`, `requireAdmin`) and map URLs to controller methods.
+- **Controllers** validate the request with Zod schemas and return the HTTP response.
+- **Services** hold the business rules — checking seat availability, stopping bookings after an event starts, locking the booking total at purchase time, and letting only the owner cancel before start time.
+- **Transactions** keep seat counts accurate when multiple requests happen at once, so an event cannot be overbooked or cancelled twice.
+- **Error handling** turns `AppError` and validation failures into clean `{ "error": "..." }` JSON responses in one place.
+- **Image storage** uses an `ImageStorage` interface, so `LocalDiskStorage` and `CloudinaryStorage` can be switched using `STORAGE_DRIVER`.
 
 ```
 backend/
@@ -337,19 +338,20 @@ The lowest coverage is in `src/api/auth.ts` (mocked at the API boundary in `Logi
 
 ### Tools I used
 
-- **Claude (Anthropic)** — used for planning the project structure, writing Red-Green TDD test suites, backend transaction logic, frontend state/routing, and upload/toast features.
-- **ChatGPT (OpenAI)** — used for the Eventora visual redesign and UI polish pass.
+- **Claude (Anthropic)** — my main assistant for planning, writing tests, and building the backend and frontend features.
+- **ChatGPT (OpenAI)** — used for the UI redesign and styling improvements.
 
-Every commit where an AI assistant contributed carries a `Co-authored-by` trailer naming the tool. The session links are recorded in [PROMPTS.md](PROMPTS.md) and [`prompts/sessions.md`](prompts/sessions.md).
+Every commit where an AI tool helped has a `Co-authored-by` trailer naming the tool. The session links are saved in [PROMPTS.md](PROMPTS.md) and [`prompts/sessions.md`](prompts/sessions.md).
 
 ### How I used them
 
-- **Architecture & TDD workflow:** I used Claude to design the modular backend layout (`routes -> controller -> service -> repository`), injected `Clock`, and database schema, writing failing Supertest/Jest specs first (`test(...): ...`) before writing the green implementation (`feat(...): ...`).
-- **Concurrency & validation:** I used Claude to structure atomic Prisma transactions (`updateMany` preconditions inside `runInTransaction`), magic-byte MIME verification for uploaded images, and deterministic rupee/paise conversion helpers on the frontend.
-- **Frontend & UI polish:** After building and test-driving the functional React pages and components, I used ChatGPT to refine the typography, violet/indigo theme, sticky admin action column, floating-ticket loader, and mobile navigation drawer without breaking any existing accessibility roles or tests.
+- **Planning and structure:** I used Claude to plan the folder structure (`routes → controller → service → repository`), database schema, and the order to build the endpoints in.
+- **Writing failing tests first:** For each endpoint, I asked Claude to help write Jest and Supertest cases covering edge cases like duplicate emails, overbooking, started events, and role checks. I committed them red first and then wrote the code to pass them.
+- **Frontend:** Claude helped set up React, Tailwind CSS, Vite, Vitest, and the component tests. ChatGPT helped redesign the login, register, events, bookings, and admin pages cleanly in the violet Eventora theme.
+- **Fixes along the way:** When changes broke layout or validation rules, I used the test suite and manual browser testing to spot issues (like navbar placement on auth cards and loading local demo posters from `public/events/`) and fixed them.
 
 ### Reflection
 
-- Using AI tools sped up boilerplate setup, edge-case brainstorming (like case-insensitive emails, integer paise bounds, stale search race guards, and focus restoration in accessible dialogs), and UI styling significantly.
-- At the same time, treating AI suggestions as proposals rather than finished code mattered just as much: I ran the backend and frontend test suites at every step, fixed environment-specific issues (such as SQLite hook timeouts, Windows file locks, and supporting bundled `/events/` poster paths alongside `/uploads/`), and reviewed every diff before committing.
-- Following strict Red-Green TDD kept the refactoring and UI redesign safe—whenever styling or component structure changed, the 900 automated backend and frontend tests caught regressions immediately.
+- AI tools helped me move much faster on setup, boilerplate, edge-case tests, and UI styling.
+- However, I learned not to accept AI code blindly. Some suggestions used wrong import paths, broke existing test expectations, or needed layout tweaks, so I reviewed every change, kept the test suites green, and adjusted things to fit what the app actually needed.
+- Following TDD made refactoring and UI changes safe because the automated tests caught mistakes right away before committing.
